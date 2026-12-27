@@ -1,9 +1,20 @@
+-- The three scare sounds. Volume 1 is full scare volume. Ren's is a little quieter than Mom's.
+local SOUNDS = {
+	MomNight1 = { Id = 71675408542700, Volume = 1 }, -- over the bed, cut off after 1 second
+	MomNight2 = { Id = 89471755488707, Volume = 1 }, -- the 3 second one, loud for the first second
+	Ren = { Id = 91310929818371, Volume = 0.9 }, -- 0.6 seconds, played once: his kitchen smile, and night 1
+}
+local SOFTER_VOLUME = 0.35 -- times the volume of all three, with "Softer scares"
+local LEAN_VOLUME = 0.1 -- times the volume of Mom's night 2 sound, while she leans in
+
 -- All scares go through here. Every timing is in this table, in seconds.
 local TIMING = {
 	QuietFade = 0.35, -- how fast the background sound drops away
 	QuietBefore = 1.55, -- full silence before a scare can happen
 	RandomDelay = 0.4, -- up to this much extra, so it never feels like clockwork
 	Hold = 1.1, -- he just stands there before he speaks
+
+	SmileQuiet = 2, -- silence in the kitchen before the view turns to his first wide smile
 
 	EyesClosed = 1.9, -- silence in the dark, when the player went straight to bed
 
@@ -29,7 +40,7 @@ local TIMING = {
 	Still = 1, -- her face, and nothing moves
 	LeanIn = 1.5, -- she leans in, with the sound almost gone
 	Widen = 0.5, -- her smile widens, then a cut to black
-	SoundDrop = 0.15, -- how fast the sound falls away when she starts to lean
+	SoundDrop = 0.3, -- how long the sound takes to fall away when she starts to lean
 	BlackHold = 2, -- silence in the black
 
 	-- Breakfast, on "Who, dear?"
@@ -59,8 +70,6 @@ local PLACING = {
 	SmileWider = 1.07, -- times her smile's width, at the very end
 	Aside = Vector3.new(40, 0, 0), -- from the off-stage spot to where she waits for the close-up
 }
-local SOFTER_VOLUME = 0.35
-local NEAR_SILENCE = 0.05 -- of the sound's volume, while she leans in
 
 -- The light in both of Mom's close-ups.
 local LOOK = {
@@ -69,10 +78,13 @@ local LOOK = {
 	Brightness = 0,
 }
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 
 local CharacterFace = require(script.Parent:WaitForChild("CharacterFace"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -91,16 +103,49 @@ local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
 end
 
+-- The scare sounds sit in SoundService, not in the room, so they are equally loud everywhere.
+local sounds: { [string]: Sound } = {}
+local soundFolder = Instance.new("Folder")
+soundFolder.Name = "ScareSounds"
+for name, info in SOUNDS do
+	local sound = Instance.new("Sound")
+	sound.Name = name
+	sound.SoundId = `rbxassetid://{info.Id}`
+	sound.Volume = info.Volume
+	sound.Parent = soundFolder
+	sounds[name] = sound
+end
+soundFolder.Parent = SoundService
+
+-- Fetched as soon as the game starts, long before the first scare.
+task.spawn(function()
+	local list = {}
+	for _, sound in sounds do
+		table.insert(list, sound)
+	end
+	ContentProvider:PreloadAsync(list, function(id: string, status: Enum.AssetFetchStatus)
+		if status ~= Enum.AssetFetchStatus.Success then
+			warn(`Scare sound {id} didn't load: {status.Name}`)
+		end
+	end)
+end)
+
+local function playScare(name: string)
+	local sound = sounds[name]
+	local master = Players.LocalPlayer:GetAttribute("Volume") or Config.Settings.Volume
+	sound.Volume = SOUNDS[name].Volume * master * (if softer() then SOFTER_VOLUME else 1)
+	sound.TimePosition = 0
+	sound:Play()
+end
+
 -- Picture and sound in one frame. `show` runs just before the camera is worked out for that frame.
 -- `priority` is where in the frame it happens. The default is just before the camera moves.
-local function land(show: () -> (), sounds: { string }?, priority: number?)
+local function land(show: () -> (), sound: string, priority: number?)
 	local landed = false
 	RunService:BindToRenderStep("Scare", priority or Enum.RenderPriority.Camera.Value - 5, function()
 		RunService:UnbindFromRenderStep("Scare")
 		show()
-		for _, name in sounds or { "Scare" } do
-			Audio.play(name, { scale = if softer() then SOFTER_VOLUME else 1 })
-		end
+		playScare(sound)
 		landed = true
 	end)
 	repeat
@@ -117,13 +162,26 @@ local function freeze(model: Model, away: number, eyeHeight: number)
 	model:SetAttribute("Still", true)
 end
 
--- Call while the screen is black. Loads the sounds and gets the character into his pose off stage.
-function ScareController.prepare(model: Model)
-	local names = { "Scare", "PipeTick" }
+-- Waits until these sounds are in memory, scare sounds or any others. Call while the screen is black.
+function ScareController.load(names: { string })
+	local function ready(): boolean
+		for _, name in names do
+			local sound = sounds[name]
+			if sound and not (sound.IsLoaded and sound.TimeLength > 0) or not sound and not Audio.ready({ name }) then
+				return false
+			end
+		end
+		return true
+	end
 	local waited = 0
-	while not Audio.ready(names) and waited < TIMING.LoadLimit do
+	while not ready() and waited < TIMING.LoadLimit do
 		waited += task.wait()
 	end
+end
+
+-- Call while the screen is black. Loads the sounds and gets the character into his pose off stage.
+function ScareController.prepare(model: Model)
+	ScareController.load({ "Ren", "PipeTick" })
 	freeze(model, PLACING.Behind, 4.8)
 end
 
@@ -214,8 +272,27 @@ function ScareController.behindPlayer(model: Model, area, opened: () -> boolean,
 		model:PivotTo(CFrame.lookAt(spot, eye))
 		PlayerControl.lookAt(spot + Vector3.yAxis * PLACING.HeadHeight, PLACING.AimBelow, cut)
 		onShow()
-	end)
+	end, "Ren")
 	task.wait(TIMING.Hold)
+end
+
+-- His first wide smile, in the kitchen. `turn` puts the smile on and starts turning the view to him.
+-- The sound lands on the frame his face comes into view. Doesn't wait for that.
+-- Call Audio.hush(false) afterwards to bring the footsteps back.
+function ScareController.smile(model: Model, turn: () -> ())
+	Audio.hush(true, TIMING.QuietFade)
+	task.wait(TIMING.SmileQuiet)
+	turn()
+	local camera = workspace.CurrentCamera
+	-- Just after FirstPerson has set the view for this frame.
+	RunService:BindToRenderStep("Scare", Enum.RenderPriority.Camera.Value + 2, function()
+		local at = camera:WorldToViewportPoint(model.Head.Position)
+		local across, down = at.X / camera.ViewportSize.X, at.Y / camera.ViewportSize.Y
+		if at.Z > 0 and across > PLACING.ScreenEdge and across < 1 - PLACING.ScreenEdge and down > 0 and down < 1 then
+			RunService:UnbindFromRenderStep("Scare")
+			playScare("Ren")
+		end
+	end)
 end
 
 -- The player went straight to bed. The screen is black and he is already standing there.
@@ -225,7 +302,7 @@ function ScareController.openEyes(model: Model, onShow: () -> ())
 	local away = flat(camera.CFrame.Position - model:GetPivot().Position).Magnitude
 	freeze(model, away, camera.CFrame.Position.Y)
 	task.wait(math.max(0, TIMING.QuietFade + TIMING.EyesClosed - TIMING.SettlePose) + math.random() * TIMING.RandomDelay)
-	land(onShow)
+	land(onShow, "Ren")
 	task.wait(TIMING.Hold)
 end
 
@@ -377,11 +454,11 @@ function ScareController.overBed(mom: Model, closeUp: Model, room)
 	land(function()
 		room.open(0)
 		landed = os.clock()
-	end, { "BedScare" }, Enum.RenderPriority.Last.Value - 1)
+	end, "MomNight1", Enum.RenderPriority.Last.Value - 1)
 	untilTime(began(landed), TIMING.BedHold)
 	room.black()
 	RunService:UnbindFromRenderStep("ScareView")
-	Audio.stop({ "BedScare" })
+	sounds.MomNight1:Stop()
 	task.wait(TIMING.BedBlackHold)
 end
 
@@ -424,10 +501,11 @@ function ScareController.emptyChairs(mom: Model, closeUp: Model, room)
 			face:settleEyes(middle + forward * away)
 		end
 		landed = os.clock()
-	end, { "BigScare", "BigScareRing" }, Enum.RenderPriority.Last.Value - 1)
+	end, "MomNight2", Enum.RenderPriority.Last.Value - 1)
 	landed = began(landed)
 	untilTime(landed, TIMING.Still)
-	Audio.duck({ "BigScare", "BigScareRing" }, NEAR_SILENCE, TIMING.SoundDrop)
+	local sound = sounds.MomNight2
+	TweenService:Create(sound, TweenInfo.new(TIMING.SoundDrop, Enum.EasingStyle.Linear), { Volume = sound.Volume * LEAN_VOLUME }):Play()
 	untilTime(landed, TIMING.Still + TIMING.LeanIn, function(t)
 		mom:PivotTo(pivot + forward * away * (1 - PLACING.LeanTo) * t)
 	end)
@@ -438,22 +516,17 @@ function ScareController.emptyChairs(mom: Model, closeUp: Model, room)
 	end)
 	room.black()
 	RunService:UnbindFromRenderStep("ScareView")
-	Audio.stop({ "BigScare", "BigScareRing" })
+	sound:Stop()
 	task.wait(TIMING.BlackHold)
-end
-
--- Waits until these sounds are in memory. Call while the screen is black.
-function ScareController.load(names: { string })
-	local waited = 0
-	while not Audio.ready(names) and waited < TIMING.LoadLimit do
-		waited += task.wait()
-	end
 end
 
 -- Lets go of everything, when a scene ends or is cut short.
 function ScareController.reset()
 	RunService:UnbindFromRenderStep("Scare")
 	RunService:UnbindFromRenderStep("ScareView")
+	for _, sound in sounds do
+		sound:Stop()
+	end
 	PlayerControl.lookAt(nil)
 	endSlip()
 	GuiService.TouchControlsEnabled = true

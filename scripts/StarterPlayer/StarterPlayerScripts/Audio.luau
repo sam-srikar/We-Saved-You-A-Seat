@@ -1,4 +1,5 @@
--- Every sound in the game. The list, volumes and trims are in Config.Sounds.
+-- Every sound in the game but the three scare sounds, which are at the top of ScareController.
+-- The list, volumes and trims are in Config.Sounds.
 -- The player attribute "Volume" (0 to 1) turns everything up or down, footsteps included.
 -- Audio.play(name) plays straight to the speakers; Audio.play(name, { at = position }) plays from a place.
 local ContentProvider = game:GetService("ContentProvider")
@@ -166,20 +167,6 @@ function Audio.hush(on: boolean, fade: number)
 			sound.Volume = volume
 		end
 		table.clear(mutedSteps)
-	end
-end
-
--- Turns sounds that are playing down to this much of their volume. The next play is normal again.
-function Audio.duck(names: { string }, scale: number, duration: number)
-	for _, name in names do
-		TweenService:Create(players[name], TweenInfo.new(duration, Enum.EasingStyle.Linear), { Volume = players[name].Volume * scale }):Play()
-	end
-end
-
--- Cuts sounds off at once.
-function Audio.stop(names: { string })
-	for _, name in names do
-		players[name]:Stop()
 	end
 end
 

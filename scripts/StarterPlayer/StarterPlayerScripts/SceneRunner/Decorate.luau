@@ -13,6 +13,7 @@ function Decorate.play(stage)
 	stage.hide("Mom")
 	local ren = stage.place("Ren", "RenCounter", "Neutral", "Sit")
 	stage.placePlayer("PlayerKitchen")
+	stage.scare.load({ "Ren" })
 	stage.fade.clear(1.4)
 	task.wait(1)
 	stage.control.holdWalking("scene", false)
@@ -20,22 +21,31 @@ function Decorate.play(stage)
 	stage.decorate.run(function(count)
 		local lines = Lines.AfterPieces[count]
 		if lines then
-			task.wait(Config.Decorate.RenWaits)
-			-- The view turns to Ren. The first time, he is already smiling when it gets there.
 			local first = count == 2
-			if first then
-				ren:SetAttribute("Expression", "FirstWideSmile")
-			elseif count == 6 then
-				ren:SetAttribute("Expression", "LookingAtPlayer")
+			local function turnToRen()
+				stage.control.holdWalking("scene", true)
+				stage.control.lookAt(ren.Head.Position, 6)
 			end
-			stage.control.holdWalking("scene", true)
-			stage.control.lookAt(ren.Head.Position, 6)
+			if first then
+				-- He is already smiling when the view gets there, and that is when he screeches.
+				stage.scare.smile(ren, function()
+					ren:SetAttribute("Expression", "FirstWideSmile")
+					turnToRen()
+				end)
+			else
+				task.wait(Config.Decorate.RenWaits)
+				if count == 6 then
+					ren:SetAttribute("Expression", "LookingAtPlayer")
+				end
+				turnToRen()
+			end
 			task.wait(Config.Decorate.RenTurn)
 			stage.ui.play(lines)
 			stage.ui.hide()
 			if first then
 				task.wait(Config.Decorate.RenSmile)
 				ren:SetAttribute("Expression", "Neutral")
+				stage.audio.hush(false, 0)
 			end
 			task.wait(Config.Decorate.RenAfter)
 			stage.control.lookAt(nil)

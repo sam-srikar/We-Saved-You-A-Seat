@@ -70,7 +70,7 @@ Ren leans out from behind her.
 
 ### 2. Decorate the kitchen (about 4 minutes)
 
-Ren sits on the counter and watches. He says one line after the second, fourth and sixth piece. The view turns to him each time. For the first line he has the original too-wide smile, stretched wider (wide eyes, tiny irises, a grin full of teeth), which drops just after he finishes.
+Ren sits on the counter and watches. He says one line after the second, fourth and sixth piece. The view turns to him each time. For the first line he has the original too-wide smile, stretched wider (wide eyes, tiny irises, a grin full of teeth), which drops just after he finishes. Before that first turn there are about 2 seconds of silence, and his scare sound plays once, on the frame his face comes into view.
 
 **REN:** She likes it when things match.
 **REN:** Dad's working late. He's always working late.
@@ -122,17 +122,17 @@ The light under her door goes out. Set `talkedToYuki`.
 
 **Fake-out.** Walking back, all sound drops away for 2 seconds. Nothing happens. A pipe ticks. Sound returns.
 
-**Scare 1 (small).** The player reaches their own door and turns around, or opens it. Ren is standing one step behind them, completely still, not blinking. One low, dry sound.
+**Scare 1 (small).** The player reaches their own door and turns around, or opens it. Ren is standing one step behind them, completely still, not blinking. His scare sound plays once, 0.6 seconds, a little quieter than Mom's, in the same frame.
 
 **REN:** You're supposed to be asleep.
 
-He walks away at a normal pace. If the player went straight to bed, they instead open their eyes and he's beside the bed with the same line.
+He walks away at a normal pace. If the player went straight to bed, they instead open their eyes and he's beside the bed with the same sound and the same line.
 
 **Scare 2 (Mom, over the bed).** Both paths. Ren has gone. The player gets into bed, or stays there.
 1. Their eyes close. All sound stops for 2 seconds.
 2. Their eyes open. Only the empty ceiling, for 2 seconds. They close again.
-3. They open. Mom is leaning over the bed and her face fills the view: large outlined eyes with tiny pupils, a very wide thin smile, head slightly tilted. Sound lands in the same frame. She doesn't blink, breathe or move.
-4. Exactly 1 second. Cut to black and silence, then breakfast.
+3. They open. Mom is leaning over the bed and her face fills the view: large outlined eyes with tiny pupils, a very wide thin smile, head slightly tilted. Her night 1 sound lands in the same frame. She doesn't blink, breathe or move.
+4. Exactly 1 second, with the sound at full scare volume throughout. Cut to black and silence in the same frame, then breakfast.
 
 Nobody mentions it in the morning.
 
@@ -233,10 +233,10 @@ Mom and Ren sit at the table with their backs to the player, not breathing. Five
 1. The player steps toward the table. All sound stops.
 2. The light goes out. Two seconds of near-darkness. Only the window shows.
 3. The light comes back. Both chairs are empty.
-4. The player turns, or 4 seconds pass. Mom's face fills the view: real eyes and a long smile, eyes open, not blinking. Sound lands in the same frame.
-5. It lasts 3 seconds. For the first second she is completely still.
-6. From 1 to 2.5 seconds the sound drops to near silence. She leans in very slowly, eyes locked on the player.
-7. From 2.5 to 3 seconds her smile widens slightly. Cut to black. Hold in silence for 2 seconds.
+4. The player turns, or 4 seconds pass. Mom's face fills the view: real eyes and a long smile, eyes open, not blinking. Her night 2 sound, a different one from night 1, lands in the same frame.
+5. It lasts 3 seconds. For the first second she is completely still and the sound is at full scare volume.
+6. From 1 second the sound drops to about 10% over 0.3 seconds and stays there until the cut. She leans in very slowly, eyes locked on the player.
+7. From 2.5 to 3 seconds her smile widens slightly. Cut to black, and the sound stops in the same frame. Hold in silence for 2 seconds.
 
 ### 9. The chair (about 2 minutes)
 

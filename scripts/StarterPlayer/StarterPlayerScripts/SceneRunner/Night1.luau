@@ -177,7 +177,7 @@ function Night1.play(stage)
 	stage.placePlayer("PlayerBedroom")
 	local closeUp = stage.prop("CloseUp")
 	stage.scare.prepare(ren)
-	stage.scare.load({ "BedScare" })
+	stage.scare.load({ "MomNight1" })
 	stage.audio.ambience("NightTone", 2.5)
 	stage.placePlayer("PlayerBedroom") -- the mouse can turn the view while it is black
 	stage.fade.clear(2.2)

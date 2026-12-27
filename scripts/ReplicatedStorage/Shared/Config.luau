@@ -219,7 +219,7 @@ Config.Dinner = {
 	LookHold = 1.5, -- seconds on each thing
 }
 
--- Scare timings are not here: they sit at the top of ScareController.
+-- Scare timings and scare sounds are not here: they sit at the top of ScareController.
 Config.Night1 = {
 	TapsAfter = 1.6, -- seconds in the room before the three taps
 	TapGap = 0.62, -- seconds between taps
@@ -334,14 +334,8 @@ Config.Sounds = {
 	LightOff = { Asset = "rbxassetid://9125610009", Volume = 1.6, Start = 0.17 },
 	-- "Toggle Switch Metal (SFX)", slowed until it sounds like a pipe cooling.
 	PipeTick = { Asset = "rbxassetid://9120098166", Volume = 0.8, Speed = 0.7 },
-	-- "Fist Pounds Table 5 (SFX)", slowed. The hit is 0.127 seconds into the file, so
-	-- Start puts it right at the front. Loudest point is about 0.55 of full volume.
-	Scare = { Asset = "rbxassetid://9114460188", Volume = 0.6, Start = 0.126, Speed = 0.6 },
 	-- "Chair Scrape 3 (SFX)", slowed so one short push becomes one long scrape.
 	ChairScrape = { Asset = "rbxassetid://9113776775", Volume = 2.2, Start = 0.09, Stop = 0.72, Speed = 0.36 },
-	-- Mom on night 2: the same hit as scare 1, deepest of the three, over "Sting Striking Metal Spoke (SFX)".
-	BigScare = { Asset = "rbxassetid://9114460188", Volume = 0.8, Start = 0.126, Speed = 0.45 },
-	BigScareRing = { Asset = "rbxassetid://9126008046", Volume = 4, Start = 0.13 },
 	-- The same soft bump as Yuki's taps, slowed until it sounds like a solid wall.
 	WallTouch = { Asset = "rbxassetid://9120898595", Volume = 1.3, Stop = 0.4, Speed = 0.65 },
 	-- One heavy knock, and footsteps: the same wood impact, slowed until it has weight.
@@ -349,8 +343,6 @@ Config.Sounds = {
 	HeavyStep = { Asset = "rbxassetid://9120898595", Volume = 2.4, Speed = 0.42 },
 	-- The house's own door creak, slower.
 	SlowDoor = { Asset = "rbxassetid://9114135682", Volume = 0.8, Speed = 0.7 },
-	-- Mom over the bed: the same hit as scare 1, between the other two in depth.
-	BedScare = { Asset = "rbxassetid://9114460188", Volume = 0.75, Start = 0.126, Speed = 0.52 },
 	ChairDown = { Asset = "rbxassetid://9120898595", Volume = 1.5, Speed = 0.85 },
 	-- "Scrapbook Open And Turn Pages 5 (SFX)"
 	Paper = { Asset = "rbxassetid://9118835637", Volume = 0.6 },

@@ -84,18 +84,21 @@ Original designs only. Don't copy or reference characters from any existing anim
 
 ## Scare rules
 
-Three scares in this version: Ren on night 1, Mom over the bed at the end of night 1, and Mom on night 2. Their power comes from restraint.
+Four scares in this version: Ren's smile in the kitchen on day 1, Ren on night 1, Mom over the bed at the end of night 1, and Mom on night 2. Their power comes from restraint.
 
 1. **Load early.** Scare models, poses, animations and sounds are loaded and in memory before the scene begins. Nothing is created or downloaded at the moment of the scare.
 2. **Quiet first.** Drop all ambience for 1.5 to 2.5 seconds beforehand. Never use rising music.
 3. **Trigger on the player's own action**, such as turning around or reaching a spot, not a visible timer. The one over the bed is the exception: it follows the player's eyes closing. Add a small random delay of up to 0.4 seconds.
 4. **Picture and sound land in the same frame.** The figure is already in position; it never slides in.
-5. **Short.** Mom over the bed lasts exactly 1 second. Mom on night 2 lasts 3 seconds: 1 still, 1.5 leaning in slowly with the sound almost gone, 0.5 as her smile widens. Both cut to black and silence. No shaking.
+5. **Short.** Mom over the bed lasts exactly 1 second. Mom on night 2 lasts 3 seconds: 1 still, 1.5 leaning in slowly with the sound down to about 10%, 0.5 as her smile widens. Both cut to black and silence. No shaking.
 6. **Fake one out.** Build the same silence once with nothing at the end.
 7. No strobe or repeated flashing. Limit sound volume so it startles without hurting.
-8. The title screen offers a "Softer scares" option: lower volume, no sudden close-up. It covers both of Mom's scares.
+   - The scare sounds are used nowhere else: `MomNight1` (over the bed), `MomNight2` (the 3 second one) and `Ren` (his two scares: his first wide smile in the kitchen, and night 1 in the hallway or beside the bed). Don't swap them.
+   - Mom's play at full scare volume. Over the bed it runs the whole 1 second. On night 2 it drops to about 10% over 0.3 seconds as she leans in. Both stop in the same frame as the cut to black. Ren's is 0.6 seconds long and plays once, a little quieter than Mom's.
+   - Nothing else plays under them. They play from `SoundService`, not from a spot in the room.
+8. The title screen offers a "Softer scares" option: lower volume, no sudden close-up. It lowers all three scare sounds, and covers both of Mom's close-ups.
 
-Trigger scares through one `ScareController` module, with every timing value at the top of the file so it's easy to tune.
+Trigger scares through one `ScareController` module, with every timing value, sound ID, volume and fade time at the top of the file so it's easy to tune.
 
 ## Content limits (Roblox rules)
 
